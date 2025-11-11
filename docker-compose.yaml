@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  eureka:
+    build:
+      context: ./eureka
+      dockerfile: Dockerfile
+    container_name: eureka
+    ports:
+      - "8761:8761"
+
+  configuration:
+    build:
+      context: ./configuration
+      dockerfile: Dockerfile
+    container_name: configuration
+    depends_on:
+      - eureka
+    ports:
+      - "8888:8888"
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: gateway
+    depends_on:
+      - configuration
+      - eureka
+    ports:
+      - "8080:8080"
+
+  user-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    container_name: user-service
+    depends_on:
+      - configuration
+      - eureka
+    ports:
+      - "8081:8080"
+
+  soccer-service:
+    build:
+      context: ./services/soccer-service
+      dockerfile: Dockerfile
+    container_name: soccer-service
+    depends_on:
+      - configuration
+      - eureka
+    ports:
+      - "8082:8080"
+
+  common-service:
+    build:
+      context: ./services/common-service
+      dockerfile: Dockerfile
+    container_name: common-service
+    depends_on:
+      - configuration
+      - eureka
+    ports:
+      - "8083:8080"
